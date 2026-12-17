@@ -571,7 +571,12 @@ async function boot(){
   setTimeout(() => Store.connect(), 50);
   Book.load();
   if ('serviceWorker' in navigator && !window.claude?.use && /^https:|^http:\/\/(localhost|127\.0\.0\.1)/.test(location.href)) {
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!self.crossOriginIsolated && !sessionStorage.getItem('cs-coi')) { sessionStorage.setItem('cs-coi', '1'); location.reload(); } });
+    const hadSW = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!self.crossOriginIsolated && !sessionStorage.getItem('cs-coi')) { sessionStorage.setItem('cs-coi', '1'); location.reload(); return; }
+      // a new version took over: show it right away (once per page load, never mid-game reload loops)
+      if (hadSW && performance.now() < 15000 && !sessionStorage.getItem('cs-upd')) { sessionStorage.setItem('cs-upd', '1'); location.reload(); }
+    });
     navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
       // once the offline worker is in charge it can enable multi-core: reload once if the host didn't already
       if (!self.crossOriginIsolated && !sessionStorage.getItem('cs-coi') && navigator.serviceWorker.controller) { sessionStorage.setItem('cs-coi', '1'); location.reload(); }
