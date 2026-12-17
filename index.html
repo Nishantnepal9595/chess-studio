@@ -190,6 +190,28 @@ h1{font-size:26px}
 #toast{bottom:calc(80px + env(safe-area-inset-bottom))}
 .foot{margin-top:20px}
 }
+/* phones: app-like polish */
+html{-webkit-tap-highlight-color:transparent}
+button,a,.sq,.board{touch-action:manipulation}
+@media(max-width:640px){
+.foot{display:none}#v-games.on~.foot{display:block}
+/* Play: when choosing a new game, show just the setup (no empty board) and keep the Play button in reach */
+#v-play .grid2:has(#pSetup:not(.hid))>.stage{display:none}
+#pSetup h2{font-size:24px}
+#pStart{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));min-height:54px;font-size:18px;border-radius:14px;box-shadow:0 8px 24px rgba(99,102,241,.45);z-index:5}
+.bot{min-height:60px}
+.tcs button,.seg button{min-height:44px}
+.moves{max-height:132px}
+#pGame .row>button{min-height:48px}
+/* Home */
+.chart{height:150px}
+.hero h1{font-size:28px}
+.hero button{min-height:52px;font-size:16px}
+/* Games */
+textarea{min-height:96px}
+.seg button{font-size:13px;padding:0 4px}
+.side nav a.on i,.morebtn.on i{color:var(--amb)}
+}
 </style>
 </head>
 <body>
