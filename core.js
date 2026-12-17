@@ -234,7 +234,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 /* ---------- strongest engine: full Stockfish 18 with the big NNUE net, downloaded once ---------- */
 const FullEngine = {
-  PARTS: 5, CACHE: 'cs-engine-sf18-full', SIZE: 113007340,
+  PARTS: 12, CACHE: 'cs-engine-sf18-full12', SIZE: 113007340,
   isolated: () => !!(self.crossOriginIsolated && typeof SharedArrayBuffer !== 'undefined'),
   possible(){ return !window.claude?.use && 'caches' in self && this.isolated(); },
   wanted(){ return Store.p && Store.p.settings && Store.p.settings.engine === 'full'; },
@@ -357,7 +357,22 @@ const PlayEng = new Engine('play');
 let _anaEng = null, _liveEng = null; const AnaEng = () => _anaEng || (_anaEng = new Engine('analysis', true)); const LiveEng = () => _liveEng || (_liveEng = FullEngine.wanted() && FullEngine.possible() ? AnaEng() : new Engine('live', true));
 const engineLabel = E => !E || !E.ok ? '' : E.kind === 'full' ? `Full Stockfish 18 · ${E.threads} cores` : E.kind === 'multi-core' ? `Stockfish 18 lite · ${E.threads} cores` : 'Stockfish 18 lite · 1 core';
 async function restartEngines(){ for (const e of [_anaEng, _liveEng]) { try { e && e.w && e.w.terminate(); } catch (x) {} } _anaEng = null; _liveEng = null; }
-PlayEng.ready.then(ok => { $('engst').textContent = ok ? `Stockfish 18 ready${PlayEng.kind === 'compat' ? ' (compatibility mode)' : ''}` : 'Engine could not load in this browser'; });
+PlayEng.ready.then(async ok => {
+  if (ok) { $('engst').textContent = `Stockfish 18 ready${PlayEng.kind === 'compat' ? ' (compatibility mode)' : ''}`; return; }
+  // say why, and what to do
+  let why;
+  if (location.protocol === 'file:') why = "The engine can't start when the app is opened as a file from your computer. Open your web address instead (https://YOURNAME.github.io/chess-studio/).";
+  else {
+    const miss = [];
+    for (const f of ['sf/stockfish.js', 'sf/stockfish.wasm']) { try { const r = await fetch(f, {method: 'HEAD', cache: 'no-store'}); if (!r.ok) miss.push(f); } catch (e) { miss.push(f); } }
+    why = miss.length ? `These engine files are missing from your site: ${miss.join(', ')}. Upload the whole "sf" folder to your repository again (Add file → Upload files), wait 2 minutes, then reload.`
+      : 'The engine files are there, but this browser refused to start them. Update the browser, or try Chrome, Edge or Safari, then reload.';
+  }
+  $('engst').textContent = 'Engine could not start: tap for help';
+  $('engst').style.cursor = 'pointer'; $('engst').style.color = '#FCA5A5';
+  const help = () => modal(`<h2>The chess engine could not start</h2><p style="font-size:15px">${esc(why)}</p><p class="note">Bots, reviews and analysis need the engine. Puzzles, openings and your saved games still work.</p><div class="row"><button class="pri" id="mOk">OK</button></div>`, m => { m.querySelector('#mOk').onclick = closeModal; });
+  $('engst').onclick = help; help();
+});
 
 function uciToSan(fen, ucis, n = 99){
   const c = new Chess(fen); const out = [];

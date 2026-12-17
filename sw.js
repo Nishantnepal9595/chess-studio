@@ -1,5 +1,5 @@
 /* Chess Studio offline cache. Bump VERSION when files change. */
-const VERSION = 'cs-v4-1';
+const VERSION = 'cs-v4-3';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'pieces.js', 'chesslib.js', 'sound.js', 'core.js', 'play.js', 'explain.js', 'review.js', 'analysis.js',
   'puzzles.js', 'openings.js', 'learn.js', 'home.js', 'openings.json', 'puzzles.json', 'sf/stockfish.js', 'sf/stockfish.wasm', 'sf/stockfish-mt.js', 'sf/stockfish-mt.wasm',
   'sf/stockfish-full.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-180.png'];
