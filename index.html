@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Chess Studio</title>
 <meta name="claude:search" content="A personal chess training app: play rated games against eleven Stockfish bots from 250 to 2800 with bullet, blitz and rapid clocks, and a Glicko rating with history graphs. Review every game with an evaluation bar, move labels, key moments and a retry-your-mistakes mode. Rated Lichess puzzles with themes and a timed rush, an opening explorer and trainer, course drills and a progress dashboard. Indigo and amber design with a tan board, similar in scope to a full online chess site.">
 <meta name="theme-color" content="#1E1B4B">
@@ -46,6 +47,7 @@ p{margin:0}
 #engst{font-size:12px;color:#A5B4FC;padding:0 8px}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:sticky;height:auto;flex-direction:row;align-items:center;padding:8px 10px;z-index:40;gap:6px}
 .logo{padding:0;font-size:0;gap:0}.side nav{flex-direction:row;overflow-x:auto;scrollbar-width:none}.side nav a{padding:8px 10px;white-space:nowrap;font-size:14px;gap:6px;flex:none}.logo span{display:none}.side nav a i{width:auto}.side .me,#engst{display:none}}
+.morebtn{display:none}.xtra{display:contents}
 main{padding:24px clamp(12px,3vw,32px) 48px;max-width:1320px;width:100%}
 .view{display:none}.view.on{display:block}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:24px;align-items:start}
@@ -154,6 +156,40 @@ button.link{all:unset;cursor:pointer;font-weight:800;color:var(--ind);text-decor
 .ln .sc{flex:none;min-width:52px;text-align:center;font-weight:800;border-radius:8px;padding:0 6px;font-variant-numeric:tabular-nums}.ln .sc.w{background:#F8FAFC;color:#0F172A;border:1px solid var(--line)}.ln .sc.b{background:#1E1B2E;color:#fff}
 .lm{all:unset;cursor:pointer;padding:0 2px;border-radius:4px}.lm:hover{background:var(--line)}.lm:focus-visible{outline:2px solid var(--ind)}
 details summary{cursor:pointer;font-weight:700}
+/* phones: bottom tab bar like a native app */
+@media(max-width:640px){
+body{font-size:15px}
+.side{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:60;box-shadow:0 -4px 20px rgba(0,0,0,.25)}
+.side .logo,#mute{display:none}
+.side nav{width:100%;overflow:visible;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;position:relative}
+.side nav a,.morebtn{flex-direction:column;justify-content:center;gap:2px;padding:6px 2px;min-height:52px;font-size:11px;font-weight:600;border-radius:12px;color:#C7D2FE;white-space:nowrap}
+.side nav a i,.morebtn i{font-size:21px;line-height:1;width:auto}
+.side nav a.on{background:rgba(255,255,255,.14);color:#fff}
+.morebtn{display:flex;align-items:center;background:transparent;font-family:inherit}
+.morebtn.on{background:rgba(255,255,255,.14);color:#fff}
+.xtra{display:none;position:absolute;right:4px;bottom:calc(100% + 10px);background:var(--night);border-radius:16px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.4);grid-template-columns:1fr 1fr;gap:6px;width:min(300px,calc(100vw - 16px))}
+nav.open .xtra{display:grid}
+.xtra a{flex-direction:row!important;justify-content:flex-start!important;gap:10px!important;font-size:15px!important;padding:12px!important;min-height:52px}
+.xtra a i{font-size:20px!important}
+main{padding:calc(12px + env(safe-area-inset-top)) 12px calc(84px + env(safe-area-inset-bottom))}
+h1{font-size:26px}
+.card{padding:14px;border-radius:14px}
+.hero{padding:16px;gap:14px;border-radius:16px;margin-bottom:14px}
+.grid2{gap:14px}
+.stage{max-width:100%;min-width:0}
+.brow{gap:6px}.evalbar{flex-basis:14px}
+.clock{font-size:18px;min-width:78px;padding:6px 10px}
+.pl{min-height:40px;padding:4px 2px}
+.rcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.rc b{font-size:24px}
+.cols{gap:14px;margin-top:14px}
+.bots{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tcs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.acc b{font-size:26px}
+.chart{height:180px}
+#toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+.foot{margin-top:20px}
+}
 </style>
 </head>
 <body>
@@ -165,10 +201,13 @@ details summary{cursor:pointer;font-weight:700}
       <a href="#play" data-v="play"><i>♟</i>Play</a>
       <a href="#puzzles" data-v="puzzles"><i>✦</i>Puzzles</a>
       <a href="#review" data-v="review"><i>◎</i>Review</a>
-      <a href="#analysis" data-v="analysis"><i>⌕</i>Analyse</a>
-      <a href="#openings" data-v="openings"><i>☰</i>Openings</a>
-      <a href="#learn" data-v="learn"><i>✎</i>Learn</a>
-      <a href="#games" data-v="games"><i>▤</i>Games</a>
+      <button type="button" class="morebtn" id="morebtn" aria-expanded="false" aria-controls="xtra"><i>⋯</i>More</button>
+      <div class="xtra" id="xtra">
+        <a href="#analysis" data-v="analysis"><i>⌕</i>Analyse</a>
+        <a href="#openings" data-v="openings"><i>☰</i>Openings</a>
+        <a href="#learn" data-v="learn"><i>✎</i>Learn</a>
+        <a href="#games" data-v="games"><i>▤</i>Games</a>
+      </div>
     </nav>
     <button id="mute" class="sm" style="margin:6px 8px;background:rgba(255,255,255,.1);color:#fff" aria-label="Sound on or off"></button>
     <div id="engst">Loading the engine…</div>

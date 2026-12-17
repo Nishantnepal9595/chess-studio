@@ -539,6 +539,8 @@ const App = {
     this.cur = name;
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === name));
+    const mb = document.getElementById('morebtn'), nv = document.getElementById('nav');
+    if (mb) { mb.classList.toggle('on', !!document.querySelector('#xtra a.on')); nv.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); }
     if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
     const v = this.views[name]; if (!v.inited) { v.init($('v-' + name)); v.inited = true; }
     v.show && v.show(arg);
@@ -576,3 +578,12 @@ async function boot(){
     }).catch(e => console.warn('sw', e));
   }
 }
+
+// phone "More" menu in the bottom tab bar
+(function(){
+  const mb = document.getElementById('morebtn'), nv = document.getElementById('nav');
+  if (!mb || !nv) return;
+  mb.addEventListener('click', e => { e.stopPropagation(); const o = nv.classList.toggle('open'); mb.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+  document.addEventListener('click', e => { if (nv.classList.contains('open') && !nv.contains(e.target)) { nv.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); } });
+  nv.querySelectorAll('#xtra a').forEach(a => a.addEventListener('click', () => { nv.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); }));
+})();
