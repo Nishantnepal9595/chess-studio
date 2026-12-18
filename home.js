@@ -140,7 +140,7 @@ App.reg('games', (() => {
           <h3>Backups</h3><p class="note">Your data lives in a database on this device${p.lastBackup ? `. Last backup file: ${esc(fmtDate(p.lastBackup))}` : ''}.</p>
           <div class="row">${STANDALONE ? '<button id="sDown">Download backup file</button>' : '<button id="sCopy">Copy backup</button>'}<label class="row" style="flex:1;margin:0"><span class="note" style="flex:none">Restore:</span><input type="file" id="sFile" accept=".json,application/json" style="flex:1"></label></div>
           <button class="ghost" id="sReset">Reset everything</button>
-          <p class="note">Ratings here measure you against this app's bots and puzzles. They are separate from your chess.com rating.</p></div>
+          <p class="note">Ratings here measure you against this app's bots and puzzles. They are separate from your chess.com rating.</p>${STANDALONE ? `<div class="row" style="justify-content:space-between"><span class="note">App version ${APP_VERSION}</span><button class="sm" id="sUpd">Check for updates</button></div>` : ''}</div>
         ${STANDALONE ? `<div class="card" id="engCard"><h2>Engine</h2><div id="engBody"><p class="note">Checking…</p></div></div>` : ''}
         ${STANDALONE ? `<div class="card"><h2>Sync across devices</h2>
           <p class="note">Optional. Your games, ratings and progress are stored in a private gist in your own GitHub account, so every device you connect sees the same data. Nobody else can read it.</p>
@@ -194,6 +194,12 @@ App.reg('games', (() => {
     on('syNow', 'onclick', async () => { await Sync.pull(); App.refresh(); });
     on('syOff', 'onclick', () => { Sync.setCfg(null); syncLabel('Saved on this device'); toast('Sync turned off on this device. Your data stays here and in the gist.'); App.refresh(); });
     on('sInstall', 'onclick', async () => { if (!window.__installEvt) return; window.__installEvt.prompt(); await window.__installEvt.userChoice; window.__installEvt = null; App.refresh(); });
+    if ($('sUpd')) $('sUpd').onclick = async () => {
+      $('sUpd').disabled = true; $('sUpd').textContent = 'Updating…';
+      try { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); } catch (e) {}
+      try { const ks = await caches.keys(); await Promise.all(ks.filter(k => !k.startsWith('cs-engine')).map(k => caches.delete(k))); } catch (e) {}
+      sessionStorage.removeItem('cs-coi'); sessionStorage.removeItem('cs-upd'); location.reload();
+    };
     $('sReset').onclick = async () => {
       if (!(await confirmBox('Reset everything?', 'This deletes all your games, ratings, puzzle history and drill progress. It cannot be undone. Copy a backup first if you might want it.', 'Delete everything'))) return;
       const ids = Store.games.map(g => g.id); ids.forEach(id => Store.dirty.add('del:' + id)); Store.games = []; Store.p = Store.fresh(); Store.p.deleted = ids; Store.p.updated = now(); Store.save(); try { localStorage.removeItem('chess-studio-live'); } catch (e) {} toast('Everything was reset'); App.refresh();

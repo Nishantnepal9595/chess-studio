@@ -8,6 +8,7 @@ const epd = fen => fen.split(' ').slice(0, 4).join(' ');
 const now = () => Date.now();
 const fmtDate = ts => new Date(ts).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'});
 const winPct = cp => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+const APP_VERSION = '4.9';
 const uciMove = u => ({from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4]});
 
 function toast(msg, ms = 2200){ const t = $('toast'); t.textContent = msg; t.classList.remove('hid'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hid'), ms); }
@@ -578,6 +579,8 @@ async function boot(){
       // a new version took over: show it right away (once per page load, never mid-game reload loops)
       if (hadSW && performance.now() < 15000 && !sessionStorage.getItem('cs-upd')) { sessionStorage.setItem('cs-upd', '1'); location.reload(); }
     });
+    // an app reopened from the home screen often resumes instead of reloading: look for a new version each time it comes back
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
     navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
       // once the offline worker is in charge it can enable multi-core: reload once if the host didn't already
       if (!self.crossOriginIsolated && !sessionStorage.getItem('cs-coi') && navigator.serviceWorker.controller) { sessionStorage.setItem('cs-coi', '1'); location.reload(); }
