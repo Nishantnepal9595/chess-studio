@@ -180,7 +180,7 @@ App.reg('review', (() => {
       cur = l;
     }
     const worst = col => { let b = -1; R.loss.forEach((l, k) => { if (R.moves[k].color === col && R.cls[k] !== 'book' && (b < 0 || l > R.loss[b])) b = k; }); return b >= 0 && R.loss[b] >= 10 ? b : -1; };
-    const big = ['w', 'b'].map(col => { const k = worst(col); if (k < 0) return ''; const w = why(k); return `<li><b>${name(col)}'s biggest slip:</b> <button class="link" data-ply="${k + 1}">${n(k)}</button> (lost ${Math.round(R.loss[k])}% winning chances). ${w && w.lines[0] ? w.lines[0] : ''}</li>`; }).join('');
+    const big = ['w', 'b'].map(col => { const k = worst(col); if (k < 0) return ''; const w = why(k); return `<li><b>${name(col)}'s biggest slip:</b> <button class="link" data-ply="${k + 1}">${n(k)}</button> (lost ${Math.round(R.loss[k])}% winning chances). ${w && (w.lines[0] || (w.better && w.better[0])) ? (w.lines[0] || w.better[0]) : ''}</li>`; }).join('');
     const res = R.hd.Result, fin = R.ev[R.ev.length - 1].wp;
     const verdict = res === '1-0' || res === '0-1' ? `${res === '1-0' ? esc(wn) : esc(bn)} won${R.hd.Termination ? ` (${esc(R.hd.Termination.replace(/^.* won /, ''))})` : ''}.` : res === '1/2-1/2' ? 'The game was drawn.' : '';
     const fair = (res === '1-0' && fin < 35) || (res === '0-1' && fin > 65) ? ' The final position was actually better for the loser: the result came from the clock or a resignation.' : '';
@@ -214,8 +214,8 @@ App.reg('review', (() => {
       const reply = uciToSan(fen, [ev.best], 1)[0];
       if (reply) p += ` Now the best reply is <b>${esc(reply)}</b>` + (/#/.test(reply) ? ', which is checkmate.' : /x/.test(reply) ? ', which wins material.' : /\+/.test(reply) ? ', with check.' : '.');
     }
-    if (prev.pv && prev.pv.length > 1 && !['best', 'great', 'book'].includes(cls)) { const line = uciToSan(R.fens[R.idx - 1], prev.pv, 5); if (line.length > 1) p += `<br><span class="note">Engine line: ${esc(line.join(' '))}</span>`; }
-    const w = why(R.idx - 1); const wh = w && w.lines.length ? `<div class="why"><b>Why?</b><ul>${w.lines.map(x => `<li>${x}</li>`).join('')}</ul>${Explain.linkHtml(w.links)}</div>` : '';
+    if (prev.pv && prev.pv.length > 1 && !['best', 'great', 'book', 'inaccuracy', 'mistake', 'blunder', 'miss'].includes(cls)) { const line = uciToSan(R.fens[R.idx - 1], prev.pv, 5); if (line.length > 1) p += `<br><span class="note">Engine line: ${esc(line.join(' '))}</span>`; }
+    const w = why(R.idx - 1); const wh = Explain.whyHtml(w);
     co.innerHTML = `<div class="hd"><span class="ic" style="background:${k.c}">${k.i}</span>${esc(m.san)} · ${k.t}</div><p class="note">${esc(who)} · eval ${esc(ev ? ev.txt : '')}</p><p>${p}</p>${wh}`;
   }
   function drawGraph(){
