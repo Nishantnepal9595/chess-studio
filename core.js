@@ -418,8 +418,9 @@ class Board {
       h += `<div class="hl sel" style="${this.pos(this.sel)}"></div>`;
       for (const m of c.moves({square: this.sel, verbose: true})) h += `<div class="hl ${m.captured ? 'cp' : 'mv'}" style="${this.pos(m.to)}"></div>`;
     }
-    c.board().forEach(row => row.forEach(p => { if (p) h += `<div class="pc" data-sq="${p.square}" style="${this.pos(p.square)};background-image:url(${PIECES[p.color + p.type.toUpperCase()]})"></div>`; }));
+    c.board().forEach(row => row.forEach(p => { if (p) h += `<div class="pc" data-sq="${p.square}" data-c="${p.color}" style="${this.pos(p.square)};background-image:url(${PIECES[p.color + p.type.toUpperCase()]})"></div>`; }));
     if (o.badge) { const [cx, cy] = this.xy(o.badge.sq); const k = CLS[o.badge.cls]; if (k) h += `<div class="badge" style="left:${(cx + 1) * 12.5}%;top:${cy * 12.5}%;background:${k.c}">${k.i}</div>`; }
+    this.el.dataset.top = this.orient === 'w' ? 'b' : 'w';
     this.el.innerHTML = h; this.el.appendChild(this.ar);
     this.ar.innerHTML = (o.arrows || []).map(a => this.arrow(...a)).join('');
   }

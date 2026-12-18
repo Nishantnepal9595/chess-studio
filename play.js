@@ -31,6 +31,7 @@ App.reg('play', (() => {
           <div id="pFrom" class="hid note" style="padding:10px 12px;border-radius:12px;background:var(--soft)"></div>
           <div class="f">Time control<div class="tcs" id="pTcs"></div></div>
           <div class="f">Play as<div class="seg" id="pColor"><button data-v="w">White</button><button data-v="r">Random</button><button data-v="b">Black</button></div></div>
+          <label class="row hid" id="pFaceWrap" style="font-weight:600;font-size:14px;gap:10px"><input type="checkbox" id="pFace" style="width:22px;height:22px;accent-color:var(--ind)"> Face-to-face <span class="note">(turns the top player's pieces and clock toward them, for playing across a table)</span></label>
           <label class="row" id="pRatedWrap" style="font-weight:600;font-size:14px;gap:10px"><input type="checkbox" id="pRated" style="width:22px;height:22px;accent-color:var(--ind)"> Rated game <span class="note">(no hints or take-backs)</span></label>
           <p class="note" id="pInfo"></p>
           <button class="pri" id="pStart">Play</button>
@@ -43,7 +44,7 @@ App.reg('play', (() => {
           <div class="row hid" id="pAfter"><button class="amb" id="pRev">Review game</button><button class="pri" id="pRe">Rematch</button><button id="pNew">New game</button></div>
           <div class="row" id="pLiveBtns"><button id="pResign">Resign</button><button id="pDraw">Offer draw</button><button id="pAbort">Abort</button></div>
           <div class="row" id="pHelp"><button id="pHint">Hint</button><button id="pUndo">Take back</button></div>
-          <div class="row"><button id="pFlip">Flip board</button></div>
+          <div class="row"><button id="pFlip">Flip board</button><button id="pFaceBtn" class="hid">Face-to-face: on</button></div>
         </div>
       </aside></div>`;
     board = new Board($('pBoard'), {canMove: () => L && !L.over && !thinking && (L.mode === 'local' || L.chess.turn() === L.you), onMove: m => human(m)});
@@ -65,6 +66,8 @@ App.reg('play', (() => {
     $('pHint').onclick = showHint;
     $('pUndo').onclick = takeBack;
     $('pFlip').onclick = () => { board.flip(); render(); };
+    $('pFace').onchange = e => { S().face = e.target.checked; Store.save(); setup(); };
+    $('pFaceBtn').onclick = () => { S().face = S().face === false; Store.save(); render(); };
     try { const s = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (s && !s.over) resume(s); } catch (e) {}
   }
 
@@ -74,6 +77,7 @@ App.reg('play', (() => {
     if (L) return render();
     const r = Store.p.ratings;
     $('pMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === s.mode));
+    $('pFaceWrap').classList.toggle('hid', s.mode !== 'local'); $('pFace').checked = s.face !== false; face();
     $('pBotWrap').classList.toggle('hid', s.mode !== 'bot'); $('pRatedWrap').classList.toggle('hid', s.mode !== 'bot');
     $('pBots').innerHTML = [...BOTS, customBot()].map(b => `<button class="bot" data-v="${b.id}" aria-pressed="${b.id === s.bot}">${avatar(b.n, b.c)}<span>${b.n}<small>${b.r}</small></span></button>`).join('');
     $('pTcs').innerHTML = TCS.map(t => `<button data-v="${t.id}" aria-pressed="${t.id === s.tc}">${tcLabel(t.id)}</button>`).join('');
@@ -275,11 +279,16 @@ App.reg('play', (() => {
       if (run && c[col] < 10000 && c[col] > 0 && (L.mode === 'local' || col === L.you)) { const sec = Math.ceil(c[col] / 1000); if (sec !== L._beep) { L._beep = sec; Sound.play('lowtime'); } }
     });
   }
+  function face(){
+    const on = !!L && L.mode === 'local' && S().face !== false;
+    root.classList.toggle('face', on);
+    const fb = $('pFaceBtn'); fb.classList.toggle('hid', !L || L.mode !== 'local'); fb.textContent = 'Face-to-face: ' + (S().face !== false ? 'on' : 'off');
+  }
   function render(){
     if (!L) return setup();
     const c = L.chess, h = c.history({verbose: true}), lm = h[h.length - 1];
     board.set(c.fen(), {last: lm ? [lm.from, lm.to] : null, arrows: hint ? [[hint.slice(0, 2), hint.slice(2, 4), '#6366F1']] : []});
-    strips();
+    strips(); face();
     const B = LB();
     $('pTitle').textContent = L.mode === 'local' ? 'Two players' : `vs ${B.n} (${B.r})`;
     $('pTc').textContent = (L.rated ? 'Rated · ' : 'Casual · ') + tcLabel(L.tc);

@@ -212,6 +212,9 @@ textarea{min-height:96px}
 .seg button{font-size:13px;padding:0 4px}
 .side nav a.on i,.morebtn.on i{color:var(--amb)}
 }
+/* two players across a table: the top player's pieces and clock face them */
+.face [data-top=b] .pc[data-c=b],.face [data-top=w] .pc[data-c=w]{rotate:180deg}
+.face #pTop{rotate:180deg}
 </style>
 </head>
 <body>
